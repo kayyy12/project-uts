@@ -1,0 +1,31 @@
+name: Build and Test Docker Image
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (optional)
+        uses: docker/setup-qemu-action@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker image
+        run: |
+          docker build -t project-uts:${{ github.sha }} .
+
+      - name: Smoke test container (add & list)
+        run: |
+          echo "Testing add/list"
+          docker run --rm -v $HOME/.todo_cli.json:/root/.todo_cli.json project-uts:${{ github.sha }} add "CI Test Task"
+          docker run --rm -v $HOME/.todo_cli.json:/root/.todo_cli.json project-uts:${{ github.sha }} list
